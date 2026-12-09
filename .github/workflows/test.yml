@@ -1,0 +1,36 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 离线单测
+        run: python3 -m unittest discover -s tests -v
+
+  node:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 语法与工具定义检查
+        run: |
+          node --check lib/server.cjs
+          node --check lib/index.js
+          node -e "
+            const { tools, buildArgs } = require('./lib/server.cjs');
+            if (tools.length !== 3) throw new Error('工具数量不对');
+            const args = buildArgs('browse', { query: 'x', open_top: 1 });
+            if (!args.includes('--open-top')) throw new Error('参数拼装失败');
+            console.log('OK:', tools.map(t => t.name).join(', '));
+          "

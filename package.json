@@ -1,0 +1,20 @@
+{
+  "name": "dsh-tool-websearch",
+  "version": "0.1.0",
+  "description": "免密钥网页搜索与网页正文读取（websearch.py）作为原生工具",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-mcp-client": "0.1.7-rc.2"
+  }
+}
