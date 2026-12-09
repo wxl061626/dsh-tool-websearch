@@ -40,7 +40,7 @@ const CWD = '/root/deepseek工作区/tools';
 
 ```bash
 # 1. 放进任意目录
-git clone https://github.com/<你的用户名>/dsh-tool-websearch /root/dsha-tool-websearch
+git clone https://github.com/wxl061626/Repository-name /root/dsha-tool-websearch
 
 # 2. 链接共享依赖（指向 DSH 自带的 node_modules）
 ln -sfn /usr/local/lib/node_modules/@deepseek-ai/dsh/node_modules /root/dsha-tool-websearch/node_modules
