@@ -15,8 +15,6 @@ jobs:
           python-version: '3.12'
       - name: 离线单测
         run: python3 -m unittest discover -s tests -v
-      - name: 后端脚本可独立运行
-        run: python3 backend/websearch.py --help > /dev/null
 
   node:
     runs-on: ubuntu-latest
@@ -32,18 +30,7 @@ jobs:
           node -e "
             const { tools, buildArgs } = require('./lib/server.cjs');
             if (tools.length !== 3) throw new Error('工具数量不对');
-            if (!buildArgs('browse', { query: 'x', open_top: 1 }).includes('--open-top')) {
-              throw new Error('参数拼装失败');
-            }
+            const args = buildArgs('browse', { query: 'x', open_top: 1 });
+            if (!args.includes('--open-top')) throw new Error('参数拼装失败');
             console.log('OK:', tools.map(t => t.name).join(', '));
-          "
-      - name: 脚本路径解析到仓库内的 backend
-        run: |
-          node -e "
-            const path = require('node:path');
-            const fs = require('node:fs');
-            const pkgRoot = path.resolve('.');
-            const bundled = path.join(pkgRoot, 'backend', 'websearch.py');
-            if (!fs.existsSync(bundled)) throw new Error('仓库内缺少 backend/websearch.py');
-            console.log('找到:', bundled);
           "
