@@ -892,12 +892,27 @@ SEARCHERS = {
 }
 
 
-def default_backends_for(query: str, proxy: str | None = None) -> tuple[str, ...]:
-    """按出口位置和查询语言选择默认顺序。
+def default_backends_for(
+    query: str,
+    proxy: str | None = None,
+    mode: str | None = None,
+) -> tuple[str, ...]:
+    """按出口位置、查询语言和显式模式选择默认顺序。
 
-    - 用户明确指定 --proxy（或环境变量 HTTP_PROXY）：认定已跨境，优先 DuckDuckGo HTML；
-    - 否则按真实出口探测：境外 → ddg-html 优先，境内按语言自适应。
+    参数 mode（对应 CLI --mode）：
+      - "domestic"   强制使用国内后端（必应 RSS / 360 / 百度），忽略环境探测；
+      - "international" 强制使用国际后端（DuckDuckGo 优先），忽略环境探测；
+      - None         自动探测：--proxy 或境外出口时优先 DuckDuckGo，境内按语言自适应。
     """
+    # 显式模式优先，不探测环境
+    if mode == "domestic":
+        if CJK.search(query):
+            return ("bing-rss", "s360", "baidu")
+        return ("s360", "bing-rss", "baidu")
+    if mode == "international":
+        return ("ddg-html", "bing-rss", "s360", "baidu")
+
+    # 自动探测模式（原有行为）
     if proxy or detect_foreign():
         return ("ddg-html", "bing-rss", "s360", "baidu")
     if CJK.search(query):
@@ -1007,10 +1022,11 @@ def search_queries(
     lang: str,
     verbose: bool = False,
     proxy: str | None = None,
+    mode: str | None = None,
 ) -> dict:
     payload = {"queries": []}
     for query in queries:
-        chosen = backends or default_backends_for(query, proxy=proxy)
+        chosen = backends or default_backends_for(query, proxy=proxy, mode=mode)
         shown = query if len(query) <= 60 else query[:60] + "…"
         _progress(f'🔍 正在浏览网页："{shown}"')
         results, errors, used, filtered = search_one(
@@ -1107,6 +1123,12 @@ def main(argv: list[str] | None = None) -> int:
              "DSH 本体不受影响，仍保持直连。",
     )
     parser.add_argument(
+        "--mode", metavar="MODE",
+        choices=("domestic", "international"),
+        help="强制指定搜索模式：domestic 用国内后端（必应/360/百度），international 用国际后端（DuckDuckGo）。"
+             "未指定时自动探测：境内自适应，境外优先 DuckDuckGo。",
+    )
+    parser.add_argument(
         "--open-top", type=int, default=0, metavar="N",
         help="搜索后自动打开排名前 N 个结果并抓取正文（像真的点进去读网页）",
     )
@@ -1138,6 +1160,7 @@ def main(argv: list[str] | None = None) -> int:
     set_progress(not args.quiet)
     backends = tuple(args.backend) if args.backend else None
     proxy = args.proxy or None
+    mode = args.mode
 
     payload: dict = {"queries": []}
     if queries:
@@ -1150,6 +1173,7 @@ def main(argv: list[str] | None = None) -> int:
             args.lang,
             args.verbose,
             proxy=proxy,
+            mode=mode,
         )
     payload["tool"] = "websearch"
     payload["backends"] = list(backends) if backends else list(BACKENDS)
