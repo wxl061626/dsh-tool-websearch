@@ -42,7 +42,7 @@ DeepSeek API error (HTTP 402): Insufficient Balance
 ## 用法
 
 ```bash
-cd /root/deepseek工作区/tools
+cd backend
 
 ./websearch.py "今日科技新闻"                       # 默认 15 条
 ./websearch.py -n 30 "python asyncio timeout"       # 每个查询最多 30 条
@@ -185,7 +185,7 @@ agent 调用时把 stderr 一并显示，用户就能实时看到“正在访问
 ## 测试
 
 ```bash
-cd /root/deepseek工作区/tools
+cd backend
 python3 -m unittest discover -s tests -v
 ```
 
